@@ -102,7 +102,7 @@ export function MiniKeyboard() {
 
   return (
     <div className="relative w-full max-w-[420px] sm:max-w-[520px]">
-      <p className="mb-2.5 flex items-center justify-center gap-2 text-[13px] font-bold tracking-wide text-gold-light">
+      <p className="mb-3 flex items-center justify-center gap-2 text-[14px] sm:text-[15px] font-bold text-gold-light">
         <span aria-hidden>♪</span>
         鍵盤にふれてみてください（音が出ます）
       </p>
