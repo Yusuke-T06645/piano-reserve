@@ -91,17 +91,19 @@ export default async function Home() {
                 地域のみなさまへ。
               </span>
             </h1>
-            {/* 文節ごとに inline-block で区切り、単語の途中で改行されないようにする */}
-            <p style={{ "--i": 3 } as React.CSSProperties} className="hero-in mt-4 max-w-md text-[16px] sm:text-[17px] leading-[1.9] text-white/85 [&_span]:inline-block">
-              <span>{config.orgName}が所有する</span>
+            {/* 見出しの言い直しにせず、場所・料金・日時・利用時間を具体的に伝える。
+                意味のまとまり(span)の途中では改行せず、まとまりの切れ目で折り返す */}
+            <p style={{ "--i": 3 } as React.CSSProperties} className="hero-in mt-4 max-w-xl text-[16px] sm:text-[17px] leading-[1.9] text-white/85 [&_span]:inline-block">
+              <span>{config.orgName} 本社1階ホールの</span>
               <span>グランドピアノを、</span>
-              <span>地域のみなさまに</span>
-              <span>開放しています。</span>
-              <span className="hidden! sm:block! mt-1">
-                <span>毎月第1・第3金曜日の</span>
-                <span>{config.openTime}〜{config.closeTime}の間で、</span>
-                <span>ご希望の時間帯を選んで</span>
-                <span>ご予約いただけます。</span>
+              <span>どなたでも無料で弾けます。</span>
+              <br />
+              <span>毎月第1・第3金曜日の</span>
+              <span>{config.openTime}〜{config.closeTime}に、</span>
+              <span>
+                {isFixedSlotMode()
+                  ? `1組${config.maxUsageMinutes}分ずつ予約できます。`
+                  : `1組最大${config.maxUsageMinutes}分まで予約できます。`}
               </span>
             </p>
 
