@@ -72,17 +72,35 @@ export default async function Home() {
 
   return (
     <>
-      {/* ヒーローセクション */}
-      <section className="relative overflow-hidden bg-navy-dark px-4 sm:px-6 lg:px-16 pt-12 sm:pt-16 lg:pt-20 pb-16 sm:pb-20 lg:pb-24">
-        <div className="relative mx-auto max-w-[1400px] grid lg:grid-cols-2 gap-10 lg:gap-14 items-center">
-          <div>
+      {/* ヒーロー: 左に案内、右半分に写真を画面端まで大きく置く。
+          ミニ鍵盤は写真に重ねず、写真の下の紺一色の帯に置いて見やすさを保つ。
+          並び順: スマホは 写真 → 案内 → 鍵盤 / PCは 左: 案内、右上: 写真、右下: 鍵盤 */}
+      <section className="bg-navy-dark lg:grid lg:grid-cols-2 lg:grid-rows-[1fr_auto] lg:min-h-[min(calc(100svh-93px),880px)]">
+        <div
+          style={{ "--i": 0 } as React.CSSProperties}
+          className="hero-in relative aspect-[4/3] sm:aspect-[16/10] lg:col-start-2 lg:row-start-1 lg:aspect-auto lg:min-h-[420px]"
+        >
+          <Image
+            src="/piano-hero.jpg"
+            alt={`${config.orgName}本社1階ホールに設置されているヤマハ製グランドピアノ`}
+            fill
+            priority
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            className="object-cover object-[45%_45%]"
+          />
+          {/* 写真の下端を背景の紺へなじませる(下の文字・鍵盤とのつなぎ目を目立たせない) */}
+          <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-navy-dark to-transparent lg:h-1/4" />
+        </div>
+
+        <div className="px-4 sm:px-6 lg:px-16 pt-4 pb-10 sm:pt-8 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:flex lg:flex-col lg:justify-center lg:py-16">
+          <div className="max-w-[600px]">
             <span style={{ "--i": 0 } as React.CSSProperties} className="hero-in inline-flex items-center gap-2 rounded-md bg-gold-light/15 border border-gold-light/35 px-4 py-2 text-[13px] font-bold tracking-wide text-gold-light">
               <SiteIcon name="musicNote" size="sm" />
               {config.orgName} 地域開放事業
             </span>
 
             {/* 1. まず「何を開放しているか」を伝える */}
-            <h1 className="font-display mt-5 text-[30px] sm:text-[44px] xl:text-[52px] font-bold leading-[1.35] sm:leading-[1.4] text-white tracking-wide">
+            <h1 className="font-display mt-5 text-[30px] sm:text-[44px] lg:text-[38px] xl:text-[52px] font-bold leading-[1.35] sm:leading-[1.4] text-white tracking-wide">
               <span style={{ "--i": 1 } as React.CSSProperties} className="hero-in inline-block">
                 グランドピアノを、
               </span>
@@ -91,6 +109,7 @@ export default async function Home() {
                 地域のみなさまへ。
               </span>
             </h1>
+
             {/* 見出しの言い直しにせず、場所・料金・日時・利用時間を具体的に伝える。
                 意味のまとまり(span)の途中では改行せず、まとまりの切れ目で折り返す */}
             <p style={{ "--i": 3 } as React.CSSProperties} className="hero-in mt-4 max-w-xl text-[16px] sm:text-[17px] leading-[1.9] text-white/85 [&_span]:inline-block">
@@ -147,18 +166,6 @@ export default async function Home() {
               )}
             </div>
 
-            {/* 3. 料金・予約方法・利用時間 */}
-            <ul style={{ "--i": 5 } as React.CSSProperties} className="hero-in mt-5 flex flex-wrap gap-2">
-              {["利用無料", "事前予約制", isFixedSlotMode() ? `1組${config.maxUsageMinutes}分` : `1組最大${config.maxUsageMinutes}分`].map((item) => (
-                <li
-                  key={item}
-                  className="rounded-md border border-white/25 bg-white/10 px-3.5 py-1.5 text-[14px] font-bold text-white"
-                >
-                  {item}
-                </li>
-              ))}
-            </ul>
-
             {/* 4. 行動につながるボタン */}
             <div style={{ "--i": 6 } as React.CSSProperties} className="hero-in mt-7 flex flex-col sm:flex-row flex-wrap gap-3">
               <Link
@@ -174,6 +181,7 @@ export default async function Home() {
                 予約の確認・変更・キャンセル
               </Link>
             </div>
+
             <p style={{ "--i": 7 } as React.CSSProperties} className="hero-in mt-4">
               <a
                 href="#guide"
@@ -182,30 +190,15 @@ export default async function Home() {
                 ご利用の流れ・会場のご案内を見る
               </a>
             </p>
-          </div>
 
-          <div style={{ "--i": 3 } as React.CSSProperties} className="hero-in relative flex flex-col items-center gap-7">
-            <div className="w-full flex justify-center">
-              <div className="relative w-full max-w-[420px] sm:max-w-[520px] rounded-lg">
-                <div className="relative rounded-lg overflow-hidden shadow-hero border border-gold-light/35">
-                  <Image
-                    src="/piano-hero.jpg"
-                    alt={`${config.orgName}本社に設置されているヤマハ製グランドピアノ`}
-                    width={1344}
-                    height={1008}
-                    priority
-                    className="block w-full h-auto"
-                  />
-                  <div className="absolute inset-x-0 bottom-0 px-5 py-4 bg-linear-to-t from-navy-dark/90 via-navy-dark/40 to-transparent">
-                    <p className="text-white text-[13px] font-bold tracking-wide">
-                      YAMAHA グランドピアノ ／ {config.venueName}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <MiniKeyboard />
           </div>
+        </div>
+
+        <div
+          style={{ "--i": 5 } as React.CSSProperties}
+          className="hero-in flex justify-center px-4 sm:px-6 pb-14 sm:pb-16 lg:col-start-2 lg:row-start-2 lg:px-10 lg:pt-2 lg:pb-12"
+        >
+          <MiniKeyboard />
         </div>
       </section>
 
