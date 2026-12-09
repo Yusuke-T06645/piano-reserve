@@ -97,6 +97,17 @@ export function isFixedSlotMode(): boolean {
   return config.granularityMinutes === config.maxUsageMinutes;
 }
 
+/**
+ * 残りの空きを利用者向けの言葉で返す。
+ * 時間枠方式(1組=1枠)では「残り3枠」、自由に時間を選ぶ方式では「残り40分」と表示する。
+ * freeMinutes は丸ごと空いている時間枠の合計(freeMinutesInDay)なので、枠数は割り切れる。
+ */
+export function formatRemaining(freeMinutes: number): string {
+  return isFixedSlotMode()
+    ? `残り${Math.floor(freeMinutes / config.granularityMinutes)}枠`
+    : `残り${freeMinutes}分`;
+}
+
 /** 1日に受け付けられる最大組数(開放時間を時間枠の長さで割った数) */
 export function maxGroupsPerDay(): number {
   return Math.floor(totalOpenMinutes() / config.granularityMinutes);

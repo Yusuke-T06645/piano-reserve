@@ -22,8 +22,7 @@ export default async function DateSlotsPage({ params }: { params: Promise<{ date
       <div className="mx-auto max-w-[1400px]">
         <Stepper current={2} />
 
-        <p className="text-[13px] font-bold tracking-widest text-gold-ink uppercase">STEP 2 / 3</p>
-        <h1 className="font-display mt-2.5 text-2xl sm:text-[30px] font-bold text-navy">
+        <h1 className="font-display mt-8 text-2xl sm:text-[30px] font-bold text-navy">
           {formatJapaneseDate(date)}の利用時間を選ぶ
         </h1>
         <p className="mt-3 mb-8 text-[16px] text-muted leading-[1.8]">

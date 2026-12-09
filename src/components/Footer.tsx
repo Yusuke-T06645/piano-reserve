@@ -5,7 +5,7 @@ import { config } from "@/lib/config";
 export function Footer() {
   return (
     <footer className="mt-16 bg-navy-dark">
-      <div className="mx-auto max-w-5xl px-4 sm:px-6 pt-12 sm:pt-14 pb-8">
+      <div className="px-4 sm:px-6 lg:px-16 pt-12 sm:pt-14 pb-8">
         <div className="grid sm:grid-cols-[1.4fr_1fr_1fr] gap-8 sm:gap-12">
           <div>
             <div className="flex items-center gap-3">
@@ -19,8 +19,8 @@ export function Footer() {
             </p>
           </div>
           <div>
-            <p className="mb-4 text-[13px] font-bold tracking-widest text-gold-light uppercase">リンク</p>
-            <div className="flex flex-col gap-3">
+            <p className="mb-4 text-[13px] font-bold text-gold-light">リンク</p>
+            <div className="flex flex-col">
               <Link href="/terms" className="inline-flex min-h-11 items-center text-[15px] text-white/85 hover:text-white">
                 利用規約
               </Link>
@@ -33,7 +33,7 @@ export function Footer() {
             </div>
           </div>
           <div>
-            <p className="mb-4 text-[13px] font-bold tracking-widest text-gold-light uppercase">お問い合わせ</p>
+            <p className="mb-4 text-[13px] font-bold text-gold-light">お問い合わせ</p>
             <a
               href={`mailto:${config.supportEmail}`}
               className="inline-flex min-h-11 items-center gap-2.5 text-[15px] text-white/85 hover:text-white"

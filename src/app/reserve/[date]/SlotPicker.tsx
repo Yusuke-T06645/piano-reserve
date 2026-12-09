@@ -94,56 +94,14 @@ export function SlotPicker({
     else router.push(`/reserve/${date}/${encodeURIComponent(selected.start)}_${encodeURIComponent(selected.end)}`);
   }
 
-  const segmentWidth = 100 / Math.max(slots.length, 1);
-
   return (
     <div className="relative rounded-lg border border-navy/[0.09] bg-white p-5 sm:p-10 shadow-soft">
       {/* 見出し */}
       <div className="flex flex-wrap items-end justify-between gap-3 mb-6">
         <div>
-          <h2 id={`slot-picker-${date}`} className="font-display text-[22px] sm:text-[24px] font-bold text-navy">
-            弾きたい時間枠をえらぶ
+          <h2 id={`slot-picker-${date}`} className="text-[16px] font-bold text-navy">
+            空いている時間枠　残り{openCount}枠
           </h2>
-        </div>
-        <span className="inline-flex items-center gap-2 rounded-md bg-navy px-4 py-2 text-[13px] font-bold text-white">
-          <span aria-hidden className="text-gold-light">♪</span>
-          1枠{slotMinutes}分・のこり{openCount}枠
-        </span>
-      </div>
-
-      {/* 16:00〜17:00 のタイムライン。選んだ枠へインジケーターが弾むように移動する */}
-      <div aria-hidden className="mb-7">
-        <div className="relative flex h-3 overflow-hidden rounded-full bg-navy-soft">
-          {slots.map((slot) => (
-            <span
-              key={slot.start}
-              className={clsx(
-                "h-full border-r-2 border-white last:border-r-0",
-                slot.status === "open" ? "bg-success-soft" : ""
-              )}
-              style={{
-                width: `${segmentWidth}%`,
-                backgroundImage:
-                  slot.status === "open"
-                    ? undefined
-                    : "repeating-linear-gradient(135deg, rgba(27,58,75,.18) 0 4px, transparent 4px 8px)",
-              }}
-            />
-          ))}
-          <span
-            className={clsx(
-              "absolute inset-y-0 rounded-full bg-teal-dark",
-              "transition-[left,opacity] duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]",
-              selected ? "opacity-100" : "opacity-0"
-            )}
-            style={{ left: `${(selected?.index ?? 0) * segmentWidth}%`, width: `${segmentWidth}%` }}
-          />
-        </div>
-        <div className="mt-2 flex justify-between text-[12.5px] font-medium text-muted">
-          {slots.map((slot) => (
-            <span key={slot.start}>{slot.start}</span>
-          ))}
-          <span>{closeTime}</span>
         </div>
       </div>
 
@@ -215,20 +173,7 @@ export function SlotPicker({
                     </span>
                   ))}
 
-                <span className="flex items-center justify-between gap-2">
-                  <span
-                    aria-hidden
-                    className={clsx(
-                      "inline-flex h-9 w-9 items-center justify-center rounded-full font-display text-[17px] font-bold transition-colors",
-                      isSelected
-                        ? "bg-white/20 text-white"
-                        : isOpen
-                          ? "bg-teal-soft text-teal-dark group-hover:bg-teal group-hover:text-white"
-                          : "bg-sand text-muted"
-                    )}
-                  >
-                    {slot.index + 1}
-                  </span>
+                <span className="flex items-center justify-end gap-2">
                   {isSelected ? (
                     <span
                       key={`check-${burst}`}
@@ -244,7 +189,6 @@ export function SlotPicker({
                         isOpen ? "bg-success-soft text-success" : "bg-sand text-muted"
                       )}
                     >
-                      {isOpen && <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-success animate-pulse" />}
                       {STATUS_LABEL[slot.status]}
                     </span>
                   )}
@@ -319,7 +263,6 @@ export function SlotPicker({
             onClick={confirm}
           >
             {confirmLabel}
-            <span aria-hidden className="ml-1.5">→</span>
           </Button>
         </div>
       </div>
