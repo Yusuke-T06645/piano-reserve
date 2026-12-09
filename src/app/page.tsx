@@ -4,10 +4,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { Card } from "@/components/ui";
 import { VenueInfo } from "@/components/VenueInfo";
-import { TiltCard } from "@/components/TiltCard";
 import { MiniKeyboard } from "@/components/MiniKeyboard";
-import { LogoMark } from "@/components/LogoMark";
-import { config, isFixedSlotMode, maxGroupsPerDay } from "@/lib/config";
+import { config, formatRemaining, isFixedSlotMode, maxGroupsPerDay } from "@/lib/config";
 import { listDaySummaries, type DaySummary } from "@/lib/availability";
 import { formatJapaneseDate } from "@/lib/dates";
 
@@ -22,7 +20,7 @@ async function getOpenDayStatus(): Promise<{ next: DaySummary | null; nextBookab
 }
 
 const STATUS_TEXT: Record<DaySummary["status"], (d: DaySummary) => string> = {
-  open: (d) => `空きあり（残り${d.freeMinutes}分）`,
+  open: (d) => `空きあり（${formatRemaining(d.freeMinutes)}）`,
   full: (d) => (d.waitlistCount > 0 ? "満席（キャンセル待ち受付中）" : "満席（キャンセル待ちに登録できます）"),
   closed: () => "本日の受付は終了しました",
   blackout: () => "休止日（調律・点検等のため）",
@@ -76,33 +74,7 @@ export default async function Home() {
     <>
       {/* ヒーローセクション */}
       <section className="relative overflow-hidden bg-navy-dark px-4 sm:px-6 lg:px-16 pt-12 sm:pt-16 lg:pt-20 pb-16 sm:pb-20 lg:pb-24">
-        <svg
-          width="640"
-          height="140"
-          viewBox="0 0 640 140"
-          className="absolute left-0 top-8 opacity-10 pointer-events-none hidden sm:block"
-          aria-hidden
-          fill="none"
-        >
-          <g stroke="var(--color-gold-light)" strokeWidth="1">
-            <line x1="0" y1="10" x2="640" y2="10" />
-            <line x1="0" y1="34" x2="640" y2="34" />
-            <line x1="0" y1="58" x2="640" y2="58" />
-            <line x1="0" y1="82" x2="640" y2="82" />
-            <line x1="0" y1="106" x2="640" y2="106" />
-          </g>
-        </svg>
-
-        <div className="relative isolate mx-auto max-w-[1400px] grid lg:grid-cols-2 gap-10 lg:gap-14 items-center">
-          {/* ロゴの透かし(装飾)。文字・カード・ボタンと重ならない余白に収める。
-              md〜lg: 見出し右側の空き / lg〜xl: 写真上の空き / xl〜: 見出し(幅約480px固定)と写真の間。
-              スマホは文字が全幅を使い重ならない余白がないため表示しない */}
-          <div
-            className="hero-watermark absolute -z-10 pointer-events-none hidden md:block md:right-0 md:-top-10 md:w-[280px] lg:-top-14 lg:w-[240px] xl:right-auto xl:left-[500px] xl:-top-6 xl:w-[320px] 2xl:-top-14 2xl:w-[400px]"
-            aria-hidden
-          >
-            <LogoMark className="watermark-breathe w-full h-auto text-gold-light" fillOpacity={0.06} strokeOpacity={0.4} />
-          </div>
+        <div className="relative mx-auto max-w-[1400px] grid lg:grid-cols-2 gap-10 lg:gap-14 items-center">
           <div>
             <span style={{ "--i": 0 } as React.CSSProperties} className="hero-in inline-flex items-center gap-2 rounded-md bg-gold-light/15 border border-gold-light/35 px-4 py-2 text-[13px] font-bold tracking-wide text-gold-light">
               <SiteIcon name="musicNote" size="sm" />
@@ -116,7 +88,7 @@ export default async function Home() {
               </span>
               <br />
               <span style={{ "--i": 2 } as React.CSSProperties} className="hero-in inline-block">
-                <span className="text-gold-light">地域のみなさま</span>へ。
+                地域のみなさまへ。
               </span>
             </h1>
             {/* 文節ごとに inline-block で区切り、単語の途中で改行されないようにする */}
@@ -138,7 +110,7 @@ export default async function Home() {
               style={{ "--i": 4 } as React.CSSProperties}
               className="hero-in mt-6 rounded-lg border border-white/20 bg-white/12 p-5 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.15)]"
             >
-              <p className="text-[13px] font-bold tracking-widest text-gold-light uppercase">次回の開放日</p>
+              <p className="text-[14px] font-bold text-gold-light">次回の開放日</p>
               {next ? (
                 <>
                   <p className="font-display mt-1.5 text-[20px] sm:text-[22px] font-bold text-white">
@@ -161,7 +133,7 @@ export default async function Home() {
                   {next.status !== "open" && (
                     <p className="mt-2 text-[15px] leading-[1.8] text-white/85">
                       {nextBookable
-                        ? `次に予約できる日は ${formatJapaneseDate(nextBookable.date)}（残り${nextBookable.freeMinutes}分）です。`
+                        ? `次に予約できる日は ${formatJapaneseDate(nextBookable.date)}（${formatRemaining(nextBookable.freeMinutes)}）です。`
                         : "現在ご予約いただける日がありません。開放日が追加され次第このページでお知らせします。"}
                     </p>
                   )}
@@ -175,10 +147,10 @@ export default async function Home() {
 
             {/* 3. 料金・予約方法・利用時間 */}
             <ul style={{ "--i": 5 } as React.CSSProperties} className="hero-in mt-5 flex flex-wrap gap-2">
-              {["無料", "事前予約制", `1組最大${config.maxUsageMinutes}分`, "毎月第1・第3金曜"].map((item) => (
+              {["利用無料", "事前予約制", isFixedSlotMode() ? `1組${config.maxUsageMinutes}分` : `1組最大${config.maxUsageMinutes}分`].map((item) => (
                 <li
                   key={item}
-                  className="rounded-md border border-white/25 bg-white/10 px-3.5 py-1.5 text-[14px] font-bold text-white transition-colors hover:border-gold-light/60 hover:bg-gold-light/15"
+                  className="rounded-md border border-white/25 bg-white/10 px-3.5 py-1.5 text-[14px] font-bold text-white"
                 >
                   {item}
                 </li>
@@ -191,8 +163,7 @@ export default async function Home() {
                 href="/reserve"
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-gold-light px-7 py-4 text-base font-bold text-navy-dark hover:brightness-105"
               >
-                {canReserveNow ? "空き枠を確認して予約する" : "開放日の一覧を見る"}
-                <SiteIcon name="arrowRight" size="sm" />
+                {canReserveNow ? "予約する" : "開放日の一覧を見る"}
               </Link>
               <Link
                 href="/manage/lookup"
@@ -213,7 +184,7 @@ export default async function Home() {
 
           <div style={{ "--i": 3 } as React.CSSProperties} className="hero-in relative flex flex-col items-center gap-7">
             <div className="w-full flex justify-center">
-              <TiltCard className="w-full max-w-[420px] sm:max-w-[520px] rounded-lg">
+              <div className="relative w-full max-w-[420px] sm:max-w-[520px] rounded-lg">
                 <div className="relative rounded-lg overflow-hidden shadow-hero border border-gold-light/35">
                   <Image
                     src="/piano-hero.jpg"
@@ -229,32 +200,12 @@ export default async function Home() {
                     </p>
                   </div>
                 </div>
-                {/* 写真から少し浮かせたバッジ */}
-                <div
-                  className="absolute -left-3 sm:-left-6 top-6 rounded-md border border-navy/10 bg-white px-4 py-2.5 shadow-soft"
-                  style={{ transform: "translateZ(40px)" }}
-                >
-                  <p className="font-display text-[15px] font-bold text-navy leading-tight">利用料 無料</p>
-                </div>
-              </TiltCard>
+              </div>
             </div>
             <MiniKeyboard />
           </div>
         </div>
-
-        <svg
-          viewBox="0 0 1440 84"
-          preserveAspectRatio="none"
-          className="absolute inset-x-0 bottom-0 w-full h-12 sm:h-[84px] text-white"
-          aria-hidden
-        >
-          <path
-            fill="currentColor"
-            d="M0,44 C110,14 200,74 320,50 C440,26 520,78 640,54 C760,30 840,76 960,52 C1080,28 1170,72 1280,50 C1340,39 1400,34 1440,40 L1440,84 L0,84 Z"
-          />
-        </svg>
       </section>
-
 
       {/* 開放情報 */}
       <section id="guide" className="scroll-mt-24 px-4 sm:px-6 lg:px-16 pt-14 sm:pt-[72px]">
@@ -263,7 +214,7 @@ export default async function Home() {
             <div className="flex items-center text-gold-ink">
               <SiteIcon name="calendar" size="lg" />
             </div>
-            <p className="mt-5 text-[13px] font-bold tracking-widest text-gold-ink uppercase">開放日</p>
+            <p className="mt-5 text-[13px] font-bold text-gold-ink">開放日</p>
             <p className="font-display mt-2 text-2xl font-bold text-navy">毎月 第1・第3金曜日</p>
             <p className="mt-2.5 text-[15px] text-muted leading-[1.8]">開放日は当日の状況により休止する場合があります</p>
           </Card>
@@ -271,7 +222,7 @@ export default async function Home() {
             <div className="flex items-center text-teal-dark">
               <SiteIcon name="clock" size="lg" />
             </div>
-            <p className="mt-5 text-[13px] font-bold tracking-widest text-teal-dark uppercase">時間</p>
+            <p className="mt-5 text-[13px] font-bold text-teal-dark">時間</p>
             <p className="font-display mt-2 text-2xl font-bold text-navy">
               {config.openTime} 〜 {config.closeTime}
             </p>
@@ -285,7 +236,7 @@ export default async function Home() {
             <div className="flex items-center text-navy">
               <SiteIcon name="yen" size="lg" />
             </div>
-            <p className="mt-5 text-[13px] font-bold tracking-widest text-navy uppercase">利用料金</p>
+            <p className="mt-5 text-[13px] font-bold text-navy">利用料金</p>
             <p className="font-display mt-2 text-2xl font-bold text-navy">無料</p>
             <p className="mt-2.5 text-[15px] text-muted leading-[1.8]">事前のWeb予約が必要です</p>
           </Card>
@@ -300,10 +251,10 @@ export default async function Home() {
                 "開放日の一覧から希望の日を選ぶ",
                 `利用したい時間帯を選ぶ（1組最大${config.maxUsageMinutes}分）`,
                 "お名前・連絡先を入力して予約を確定する",
-                "当日は、受付でQRコード・予約番号をご提示いただくか、お名前をお伝えください。",
+                "当日、受付でQRコードか予約番号を見せる（お名前だけでも可）",
               ].map((step, i) => (
-                <li key={i} className="reveal group relative flex gap-4 items-start">
-                  <span className="relative shrink-0 h-10 w-10 rounded-full bg-teal text-white text-[16px] font-bold flex items-center justify-center ring-4 ring-white transition-transform duration-300 group-hover:scale-110 group-hover:bg-gold group-hover:text-navy-dark">
+                <li key={i} className="reveal relative flex gap-4 items-start">
+                  <span className="relative shrink-0 h-10 w-10 rounded-full bg-teal text-white text-[16px] font-bold flex items-center justify-center ring-4 ring-white">
                     {i + 1}
                   </span>
                   <span className="pt-1.5 text-[16px] leading-[1.8] text-ink">{step}</span>
@@ -314,10 +265,8 @@ export default async function Home() {
               href="/reserve"
               className="mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-navy px-7 py-4 text-base font-bold text-white hover:brightness-110"
             >
-              {canReserveNow ? "今すぐ予約する" : "開放日の一覧を見る"}
+              {canReserveNow ? "予約する" : "開放日の一覧を見る"}
             </Link>
-
-            <VenueInfo className="mt-12" />
           </div>
 
           <Card className="reveal bg-cream border-none p-7 sm:p-9">
@@ -438,6 +387,10 @@ export default async function Home() {
               </Link>
             </div>
           </Card>
+        </div>
+
+        <div className="mx-auto max-w-[1400px] pb-16 sm:pb-20 lg:pb-24">
+          <VenueInfo wide />
         </div>
 
         {/* はじめての方向けのFAQ */}

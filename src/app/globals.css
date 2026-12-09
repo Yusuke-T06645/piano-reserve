@@ -267,17 +267,21 @@ input[type="radio"] {
   }
 }
 @supports (animation-timeline: view()) {
-  .reveal {
-    animation: reveal-up linear both;
-    animation-timeline: view();
-    /* 要素の高さに関係なく、画面に入ってから一定距離で表示し終える */
-    animation-range: entry 0px entry 220px;
-  }
-  .grow-line {
-    transform-origin: top;
-    animation: grow-y linear both;
-    animation-timeline: view();
-    animation-range: entry 10% cover 55%;
+  /* 「視差効果を減らす」設定の場合は演出せず、最初から表示する。
+     (スクロール駆動アニメーションは再生時間を0にしても止まらないため、ここで条件を付ける) */
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      /* 要素の高さに関係なく、画面に入ってから一定距離で表示し終える */
+      animation-range: entry 0px entry 220px;
+    }
+    .grow-line {
+      transform-origin: top;
+      animation: grow-y linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 55%;
+    }
   }
 }
 
@@ -306,34 +310,6 @@ input[type="radio"] {
 }
 .key-note {
   animation: key-note 1200ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-/* ヒーロー背景のロゴの透かし: ふわっと現れる */
-@keyframes watermark-in {
-  from {
-    opacity: 0;
-    transform: scale(0.94) rotate(-4deg);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-.hero-watermark {
-  animation: watermark-in 2.4s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
-}
-/* 光をゆっくり呼吸させる */
-@keyframes watermark-breathe {
-  0%,
-  100% {
-    opacity: 0.75;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-.watermark-breathe {
-  animation: watermark-breathe 9s ease-in-out infinite;
 }
 
 /* Astryx の reset は素の見出し・段落に行間(見出しは書体も)を指定するため、

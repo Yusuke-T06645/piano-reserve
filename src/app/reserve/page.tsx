@@ -1,13 +1,12 @@
 import { Badge } from "@astryxdesign/core/Badge";
 import { Banner } from "@astryxdesign/core/Banner";
-import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { Icon } from "@astryxdesign/core/Icon";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Stepper } from "@/components/ui";
 import { listDaySummaries, type DaySummary } from "@/lib/availability";
 import { formatJapaneseDate } from "@/lib/dates";
-import { config } from "@/lib/config";
+import { config, formatRemaining } from "@/lib/config";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +17,7 @@ export const dynamic = "force-dynamic";
 function dayStatus(d: DaySummary): { badge: string; variant: "success" | "warning" | "neutral"; note: string } {
   switch (d.status) {
     case "open":
-      return { badge: "空きあり", variant: "success", note: `残り${d.freeMinutes}分` };
+      return { badge: "空きあり", variant: "success", note: formatRemaining(d.freeMinutes) };
     case "full":
       return {
         badge: "満席",
@@ -34,40 +33,19 @@ function dayStatus(d: DaySummary): { badge: string; variant: "success" | "warnin
 
 export default async function ReservePage() {
   const days = await listDaySummaries();
-  const nextBookable = days.find((d) => d.status === "open");
+  const hasBookableDay = days.some((d) => d.status === "open");
 
   return (
     <div className="px-4 sm:px-6 lg:px-16 py-10 sm:py-14">
       <div className="mx-auto max-w-[1400px]">
         <Stepper current={1} />
 
-        <p className="text-[13px] font-bold tracking-widest text-gold-ink uppercase">STEP 1 / 3</p>
-        <h1 className="font-display mt-2.5 text-2xl sm:text-[30px] font-bold text-navy">予約する日を選ぶ</h1>
+        <h1 className="font-display mt-8 text-2xl sm:text-[30px] font-bold text-navy">予約する日を選ぶ</h1>
         <p className="mt-3 mb-6 text-[16px] text-muted leading-[1.8]">
           開放日は毎月第1・第3金曜日、{config.openTime}〜{config.closeTime}です。下の開放日の一覧から、ご希望の日を選んでください。
         </p>
 
-        {nextBookable && (
-          <div className="mb-6 max-w-3xl">
-            <Banner
-              status="info"
-              collapsible={false}
-              title="次に予約できる日"
-              description={`${formatJapaneseDate(nextBookable.date)}（残り${nextBookable.freeMinutes}分）`}
-              endContent={
-                <Button
-                  label="この日の時間を選ぶ"
-                  variant="primary"
-                  size="sm"
-                  href={`/reserve/${nextBookable.date}`}
-                  endContent={<Icon icon="chevronRight" />}
-                />
-              }
-            />
-          </div>
-        )}
-
-        {days.length > 0 && !nextBookable && (
+        {days.length > 0 && !hasBookableDay && (
           <div className="mb-6 max-w-3xl">
             <Banner
               status="warning"
