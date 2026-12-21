@@ -124,6 +124,13 @@ export default async function Home() {
                   ? `1組${config.maxUsageMinutes}分ずつ予約できます。`
                   : `1組最大${config.maxUsageMinutes}分まで予約できます。`}
               </span>
+              <br />
+              <span>演奏を聴いて楽しみたい方も大歓迎！</span>
+              <br />
+              <span>演奏される方はもちろん、</span>
+              <span>鑑賞のみの方もぜひお気軽にお越しください。</span>
+              <br />
+              <span>※鑑賞のみの場合、ご予約は不要です。</span>
             </p>
 
             {/* 2. 次回の開放日・時間・空き状況(実際の予約データに連動) */}
